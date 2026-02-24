@@ -1,0 +1,1591 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Study buddies</title>
+<style>
+/* SOFT TECH DESIGN TOKENS */
+:root {
+  --bg-paper: #f0f2f5;
+  --bg-surface: #ffffff;
+  --text-main: #1a202c;
+  --text-dim: #4a5568;
+  --accent: #4a90e2;
+  --border: #e2e8f0;
+  --success: #48bb78;
+  --error: #f56565;
+
+  --ctx-1: #9f7aea; /* Listening */
+  --ctx-2: #ed8936; /* Grammar */
+  --ctx-3: #4a90e2; /* Speaking */
+  --ctx-4: #4fd1c5; /* Outcomes / Dictionary */
+
+  --card-bg: var(--bg-surface);
+  --radius: 24px;
+  --shadow: 0 4px 12px rgba(0,0,0,0.06);
+  --border-color: var(--border);
+  --text-muted: var(--text-dim);
+}
+
+html { font-size: 20px; scroll-behavior: smooth; }
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background-color: var(--bg-paper);
+  color: var(--text-main);
+  line-height: 1.6;
+  margin: 0;
+  padding: 0 20px 100px;
+  min-height: 100vh;
+  transition: background-color 0.5s ease;
+}
+
+/* Page-specific ambient glows + accent switch */
+body.ctx-1 { --accent: var(--ctx-1); background-color: #f5f2f8; }
+body.ctx-2 { --accent: var(--ctx-2); background-color: #f8f5f1; }
+body.ctx-3 { --accent: var(--ctx-3); background-color: #f5f5f0; }
+body.ctx-4 { --accent: var(--ctx-4); background-color: #f1f8f8; }
+
+/* PROMINENT STATIC TECH GRAPHICS */
+.tech-bg {
+  position: fixed;
+  top: 0; left: 0; width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: -1;
+  opacity: 0.3;
+}
+.tech-bg::before {
+  content: "";
+  position: absolute;
+  background-size: cover;
+  inset: 0;
+  background-image: url("https://cdn.prod.website-files.com/612855a4cd2b917151a5d40b/6614f36746cce6bbabfd3a97_AspireHub_Blog%20Piece_Happy%20Two%20Young%20Asian%20Students%20Collaborating%20Outdoors%20at%20University.jpg");
+  mask-image: radial-gradient(circle at center, black, transparent 100%);
+}
+/* Background Shifts */
+body.ctx-1 { --accent: var(--ctx-1); background-color: #d9d2e9; }
+body.ctx-2 { --accent: var(--ctx-2); background-color: #fce5cd; }
+body.ctx-3 { --accent: var(--ctx-3); background-color: #cfe2f3; }
+body.ctx-4 { --accent: var(--ctx-4); background-color: #f8f5f1; }
+body.ctx-5 { --accent: var(--ctx-5); background-color: #f8f1f1; }
+body.ctx-6 { --accent: var(--ctx-6); background-color: #e0fafa; }
+
+
+/* CONTAINER & HEADER */
+.container { max-width: 900px; margin: 0 auto; position: relative; }
+header { text-align: center; padding: 60px 0 30px; }
+h1 {
+  font-size: 2.5rem;
+  letter-spacing: -0.04em;
+  margin: 10px 0;
+  font-weight: 800;
+  color: var(--text-main);
+  background: linear-gradient(135deg, var(--text-main) 0%, var(--accent) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.05));
+}
+.subtitle {
+  color: var(--accent);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  font-size: 0.75rem;
+  opacity: 0.8;
+   text-align: center;
+}
+
+/* NAVIGATION */
+.top-nav-wrapper { position: sticky; top: 15px; z-index: 100; margin-bottom: 40px; }
+.top-nav {
+  background: rgba(248, 250, 252, 0.75);
+  backdrop-filter: blur(15px);
+  border-radius: 24px;
+  padding: 4px;
+  display: flex;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow: 0 15px 35px -10px rgba(0,0,0,0.05);
+  position: relative;
+}
+.nav-tab {
+  flex: 1;
+  border: none;
+  background: transparent;
+  padding: 12px 4px;
+  cursor: pointer;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-radius: 16px;
+  transition: all 0.3s;
+}
+.nav-tab:active { transform: scale(0.95); }
+.nav-tab .label { font-size: 0.85rem; font-weight: 600; color: var(--text-dim); }
+.nav-tab .sub { font-size: 0.6rem; color: #a0aec0; text-transform: uppercase; margin-top: 3px; }
+.nav-pill-bg {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 6px;
+  width: calc(25% - 6px);
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  transition: transform 0.4s cubic-bezier(0.2, 1, 0.2, 1);
+  z-index: 1;
+}
+
+/* active label colours */
+body.ctx-1 .nav-tab[data-page="1"] .label { color: var(--ctx-1); }
+body.ctx-2 .nav-tab[data-page="2"] .label { color: var(--ctx-2); }
+body.ctx-3 .nav-tab[data-page="3"] .label { color: var(--ctx-3); }
+body.ctx-4 .nav-tab[data-page="4"] .label { color: var(--ctx-4); }
+
+/* CARDS */
+.card {
+  background: #f0f2f5;
+  border-radius: 22px;
+  border: 1px solid var(--border);
+  padding: 30px;
+  margin-bottom: 24px;
+  box-shadow:
+    0 2px 4px rgba(0,0,0,0.02),
+    0 10px 20px rgba(0,0,0,0.04),
+    0 20px 40px rgba(0,0,0,0.06);
+}
+.card:hover { box-shadow: 0 20px 50px -20px rgba(0,0,0,0.08); }
+h2 {
+  font-size: 1.3rem;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 0;
+}
+h2::before {
+  content: "";
+  width: 6px;
+  height: 22px;
+  background: var(--accent);
+  border-radius: 10px;
+  opacity: 0.6;
+}
+h3 {
+  color: #006400;
+  background: transparent;
+  margin-left: 4%;
+  margin-right: 4%;
+  font-weight: bold
+}
+
+
+
+p.small-label {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--text-dim);
+}
+
+/* INPUTS & INTERACTIVES */
+textarea {
+  width: 95%;
+  border: 2px solid #eaedf0;
+  border-radius: 20px;
+  padding: 20px;
+  font-family: inherit;
+  font-size: 1rem;
+  background: rgba(255,255,255,0.6);
+  resize: vertical;
+  min-height: 120px;
+  transition: 0.3s;
+  color: var(--text-main);
+  transform: translateY(-1px);
+}
+textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(74, 144, 226, 0.08);
+}
+mark {
+  background-color: beige;
+  color: black;
+}
+
+.vocab-item {
+  background: rgba(0, 0, 0, 0.02);
+  padding: 16px 20px;
+  border-radius: 16px;
+  border: 1px solid transparent;
+  margin-bottom: 10px;
+  transition: 0.3s;
+}
+.vocab-item:hover {
+  background: #fff;
+  border-color: var(--border);
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(0,0,0,0.02);
+}
+
+.gap-input {
+  background: #fff;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  padding: 4px 10px;
+  font-weight: 600;
+  text-align: center;
+  min-width: 70px;
+  transition: 0.3s;
+}
+.gap-input:focus { outline: none; background: #fff; border-color: var(--accent); }
+.gap-input.correct {
+  background: #dcfce7;
+  color: #166534;
+  box-shadow: 0 0 15px rgba(72,187,120,0.2);
+}
+.gap-input.incorrect {
+  background: #fee2e2;
+  color: #991b1b;
+  box-shadow: 0 0 15px rgba(245,101,101,0.2);
+}
+
+/* RADIO / MCQ */
+.mcq-group { margin-top: 8px; }
+.mcq-option {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 0.95rem;
+}
+.mcq-option input { margin-right: 6px; }
+.mcq-option.correct { color: #166534; }
+.mcq-option.incorrect { color: #991b1b; }
+
+/* FLASHCARDS (same pattern as 1B) */
+.flashcard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+}
+.flashcard {
+  background: #fff;
+  border: 1px solid #eaedf0;
+  padding: 24px;
+  border-radius: 24px;
+  cursor: pointer;
+  transition: all 0.3s;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+}
+.flashcard:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 24px rgba(0,0,0,0.05);
+  border-color: var(--accent);
+}
+.flashcard.correct {
+  background: #f0fff4;
+  border-color: #93c47d;
+  border-width: 2px;
+}
+.flashcard.saved {
+  border-color:#9cf7b4;
+  background:#f0fff4;
+}
+
+/* BLOG POST STYLE */
+.blog-post {
+  background: #fff;
+  padding: 40px;
+  border-radius: 4px;
+  box-shadow: 0 2px 20px rgba(0,0,0,0.05);
+  border-top: 5px solid #2d3748;
+  font-family: 'Georgia', serif;
+  color: #333;
+}
+.blog-title {
+  font-family: 'Inter', sans-serif;
+  font-size: 1.6rem;
+  color: #008080;
+  font-weight: 800;
+  margin-bottom: 18px;
+  line-height: 1.2;
+}
+.blog-text p { margin-bottom: 0.8em; font-size: 1.02rem; line-height: 1.7; }
+.box-highlight {
+  background: #fefcbf;
+  border-radius: 12px;
+  padding: 12px 16px;
+  border: 1px solid #faf089;
+}
+
+/* PROGRESS BADGE */
+#saveStatus {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  background: var(--text-main);
+  color: white;
+  padding: 12px 24px;
+  border-radius: 40px;
+  font-size: 0.85rem;
+  opacity: 0;
+  transition: 0.5s;
+  z-index: 1000;
+  box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+}
+
+/* PAGES */
+.page { display: none; }
+.page.active { display: block; animation: slideUp 0.6s cubic-bezier(0.2, 1, 0.2, 1); }
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 768px) {
+  html { font-size: 18px; }
+}
+
+/* Audio Player */
+.audio-wrapper {
+  background: var(--card-bg);
+  padding: 20px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  margin-bottom: 50px;
+  text-align: center;
+  border: 1px solid var(--border-color);
+}
+.audio-label {
+  display: block;
+  margin-bottom: 12px;
+  color: var(--text-muted);
+  font-weight: 700;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+}
+.audio-frame { width: 100%; height: 60px; border: none; overflow: hidden; }
+/* Highlight box 0*/
+.box-highlight0 {
+  background: #fce5cd;
+  border-radius: 16px;
+  padding: 20px;
+  margin: 15px 0;
+  border: 1px solid var(--border);
+}
+
+/* Highlight box 1*/
+.box-highlight1 {
+  background: #fff;
+  border-radius: 16px;
+  padding: 20px;
+  margin: 15px 0;
+  border: 1px solid var(--border);
+}
+/* Highlight box 2*/
+.box-highlight2 {
+  background: #f0f2f5;
+  border-radius: 16px;
+  padding: 20px;
+  margin: 15px 0;
+  border: 1px solid var(--border);
+}
+.btn-check {
+  background: var(--accent);
+  color: white;
+  border: none;
+  padding: 14px 28px;
+  border-radius: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 20px;
+  transition: 0.3s;
+  box-shadow: 0 4px 12px rgba(74, 144, 226, 0.2);
+}
+.btn-check:hover {
+  opacity: 0.95;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(74, 144, 226, 0.3);
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+  html { font-size: 18px; }
+  .q4-grid { grid-template-columns: 1fr; }
+  .container { padding: 0 10px; }
+  .card { padding: 25px; border-radius: 24px; }
+  .top-nav .sub { display: none; }
+}
+</style>
+</head>
+<body class="ctx-1">
+<div class="tech-bg"></div>
+<div class="container">
+<header>
+  <section class="card"><div class="subtitle">Unit 1 – First Class</div></secti
+  <section class="card"><h1>Study buddies</h1></section>
+</header>
+
+<div class="top-nav-wrapper">
+  <div class="top-nav">
+    <div class="nav-pill-bg"></div>
+    <button type="button" class="nav-tab" data-page="1" onclick="goToPage(1)">
+      <span class="label">Listening</span>
+      <span class="sub">Study buddies</span>
+    </button>
+    <button type="button" class="nav-tab" data-page="2" onclick="goToPage(2)">
+      <span class="label">Grammar</span>
+      <span class="sub">Present tenses</span>
+    </button>
+    <button type="button" class="nav-tab" data-page="3" onclick="goToPage(3)">
+      <span class="label">Speaking</span>
+      <span class="sub">Plans &amp; reasons</span>
+    </button>
+    <button type="button" class="nav-tab" data-page="4" onclick="goToPage(4)">
+      <span class="label">My Dictionary</span>
+      <span class="sub">Review</span>
+    </button>
+  </div>
+</div>
+
+<div id="saveStatus">Progress saved</div>
+
+<form id="lessonForm">
+
+<!-- ============== PAGE 1 – LISTENING & KEY VOCAB ============== -->
+<div class="page active" id="page1">
+  <section class="card">
+    <h2>In This Lesson, You:</h2>
+    <div class="box-highlight1">
+    <ul>
+      <li>discuss the role of traditional culture in education</li>
+      <li>practice listening to people talk about language learning</li>
+      <li>make plans and reject suggestions</li>
+    </ul>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Key vocabulary</h2>
+    <p>Click a card to add the term to your personal <strong>Dictionary</strong>.</p>
+    <div class="flashcard-grid" id="flashcardGrid"></div>
+  </section>
+
+  <section class="card">
+    <h2>1.1 Discuss the questions.</h2>
+    <img src="https://raw.githubusercontent.com/lexylessons/outcomes-3-intermediate/refs/heads/main/Screenshot%202026-02-09%20at%2014.53.23.png"
+     alt="Unit 1C Study buddies screenshot"
+     style="max-width:100%; border-radius:16px;">
+     <div class="box-highlight1">
+    <p>1. Look at the photo. What do you know about the Maori people and their culture?</p>
+    <p>2. What did you learn at school about traditional culture in your country?</p>
+    <p>3. Which parts of traditional culture are most / least interesting for you? Why?</p>
+    <p>4. Do you think schools should teach a country's traditional languages? Why / Why not?</p>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>1.2 Listen to four short extracts and answer the questions.</h2>
+    <div class="audio-wrapper">
+      <span class="audio-label">🎧 Play Audio</span>
+      <iframe class="audio-frame"
+              src="https://drive.google.com/file/d/1pjFbE8yqfMklnndsQR4pr5ZTdRIs5Cuw/preview">
+      </iframe>
+    </div>
+    <ol style="padding-left:20px;">
+      <li>Which speaker doesn't talk about studying a language?</li>
+      <li>Which languages are the other speakers studying?</li>
+    </ol>
+    <textarea id="list_q2" placeholder="Speaker X doesn't..., The others study..."></textarea>
+  </section>
+
+  <section class="card">
+  <h2>1.3 Listen again and answer the questions.</h2>
+  <div class="audio-wrapper">
+    <span class="audio-label">🎧 Play Audio</span>
+    <iframe class="audio-frame"
+            src="https://drive.google.com/file/d/1pjFbE8yqfMklnndsQR4pr5ZTdRIs5Cuw/preview">
+    </iframe>
+  </div>
+
+  <div class="vocab-item">
+    1. Why is the man in Extract 1 taking language classes?<br>
+    <input class="gap-input" id="det_1" style="width:90%;" placeholder="Because ...">
+    <span id="det_1_fb" style="margin-left:8px;font-size:0.85rem;"></span>
+  </div>
+
+  <div class="vocab-item">
+    2. Why don’t the speakers in Extract 2 arrange a time to meet?<br>
+    <input class="gap-input" id="det_2" style="width:90%;" placeholder="Because ...">
+    <span id="det_2_fb" style="margin-left:8px;font-size:0.85rem;"></span>
+  </div>
+
+  <div class="vocab-item">
+    3. Why are people surprised that the man in Extract 3 speaks German?<br>
+    <input class="gap-input" id="det_3" style="width:90%;" placeholder="Because ...">
+    <span id="det_3_fb" style="margin-left:8px;font-size:0.85rem;"></span>
+  </div>
+
+  <div class="vocab-item">
+    4. Which sentence summarises the woman in Extract 4’s feelings?<br>
+    <label>
+      <input type="radio" name="det_4" value="a">
+      a. translating improves her French accent.
+    </label><br>
+    <label>
+      <input type="radio" name="det_4" value="b">
+      b. it’s useful to translate from one language to another.
+    </label><br>
+    <label>
+      <input type="radio" name="det_4" value="c">
+      c. translating texts helps you remember them better.
+    </label><br>
+    <span id="det_4_fb" style="margin-left:8px;font-size:0.85rem;"></span>
+  </div>
+
+  <button id="detailCheckBtn" class="btn-check" type="button">
+    Check answers
+  </button>
+</section>
+
+  <section class="card">
+    <h2>1.4 Discuss the questions.</h2>
+    <ol style="padding-left:20px;">
+      <li>Do you know any families which speak more than one language? Why?</li>
+      <li>Where and when do you use English outside the classroom?</li>
+      <li>Have you ever practised English with your classmates outside of class?</li>
+      <li>Have you ever translated for people outside of class? If yes, when?</li>
+    </ol>
+    <textarea id="list_disc_6" placeholder="Notes from your discussion..."></textarea>
+  </section>
+</div>
+
+<!-- ============== PAGE 2 – GRAMMAR ============== -->
+<div class="page" id="page2">
+  <section class="card">
+    <h2>Grammar – Present simple &amp; present continuous</h2>
+    <div class="box-highlight0">
+        We can use the present simple and the present continuous to talk about the present and the future.     
+        <h3>Present simple</h3>
+          I <em>live</em> in Segovia at home.<br>
+          The flight <em>doesn't leave</em> till eleven.<br>
+          <em>Where does she work?</em>
+        </p>
+        <h3>Present continuous</h3>
+          I’m <em>working</em> all day tomorrow.<br>
+          I’m <em>not making</em> much progress.<br>
+          <em>Are you coming</em> to class on Friday?
+        </p>
+        <h3>Verbs which express states </h3><p>attitude, feelings or possession) are generally used in the
+simple form, even to describe unfinished or temporary states.</p> <br>These verbs include:
+<strong><i>agree, believe, belong, depend, disagree, doubt, forget, hate, know, like, matter, mind, owe, own, prefer, realize, seem, suppose, taste, want.</i></strong>
+<p>
+<br>Are you OK? You <i>seem</i> a bit sad. 
+<br> I <i>don’t want </i>to talk about it at the moment.
+<br>I’m tired. I <i>need</i> to go to bed.</p>
+<p><strong>Note</strong> that we can use some of these verbs in the continuous form. This is usually when we want
+to emphasize the feeling or situation is at the moment and temporary.</p>
+      </div>
+  </section>
+
+  <section class="card">
+    <h2>2.1 Present tenses – understanding use</h2>
+    <p>Look at the examples in the Grammar box. Answer the questions.</p>
+    <p>I <em>live</em> in Segovia at home.<br>
+          The flight <em>doesn't leave</em> till eleven.<br>
+          <em>Where does she work?</em>
+          <br>
+          I’m <em>working</em> all day tomorrow.<br>
+          I’m <em>not making</em> much progress.<br>
+          <em>Are you coming</em> to class on Friday?</p>
+    <ol style="padding-left:20px;">
+      <li>Which two examples are about habits / regular, repeated activities?</li>
+      <textarea id="gram_q1"></textarea>
+      <li>Which example is about a future timetable?</li>
+      <textarea id="gram_q2"></textarea>
+      <li>Which example is about a temporary, unfinished activity?</li>
+      <textarea id="gram_q3"></textarea>
+      <li>Which two examples are about things in the future that are already decided and planned / arranged with other people?</li>
+      <textarea id="gram_q4"></textarea>
+      <li>What is the connection between the verbs in the box?</li>
+      <textarea id="gram_q5"></textarea>
+    </ol>
+    <p class="box-highlight" style="margin-top:12px;">
+      <strong>Verbs:</strong> come – believe – belong – disagree – forget – like – need – own – seem – want
+    </p>
+  </section>
+
+  <section class="card">
+    <h2>2.2 Present simple vs present continuous</h2>
+    <p>Complete the conversations with the present simple or present continuous form of the verbs in brackets. Your answers are checked as you type.</p>
+
+    <div class="vocab-item">
+      <strong>1</strong><br>
+      A: How <input class="gap-input" id="g8_1"> (you, find) the course?<br>
+      B: Yeah, I am, but it <input class="gap-input" id="g8_2"> (get) a lot harder than before.
+      <span id="g8_fb1" style="margin-left:8px;font-size:0.85rem;"></span>
+    </div>
+
+    <div class="vocab-item">
+      <strong>2</strong><br>
+      A: Are you busy this weekend?<br>
+      B: Yeah, maybe. We <input class="gap-input" id="g8_3"> (do) something on Saturday morning, but I’m free in the afternoon.
+      <span id="g8_fb2" style="margin-left:8px;font-size:0.85rem;"></span>
+    </div>
+
+    <div class="vocab-item">
+      <strong>3</strong><br>
+      A: What’s your sister doing these days?<br>
+      B: Yeah, she <input class="gap-input" id="g8_4"> (still, study). She <input class="gap-input" id="g8_5"> (graduate) last year, but now she’s doing a Master’s.
+      <span id="g8_fb3" style="margin-left:8px;font-size:0.85rem;"></span>
+    </div>
+
+    <div class="vocab-item">
+      <strong>4</strong><br>
+      A: <input class="gap-input" id="g8_6"> (need) a coat?<br>
+      B: I <input class="gap-input" id="g8_7"> (not think) so. It <input class="gap-input" id="g8_8"> (still, rain) outside?
+      <span id="g8_fb4" style="margin-left:8px;font-size:0.85rem;"></span>
+    </div>
+
+    <div class="vocab-item">
+      <strong>5</strong><br>
+      A: Yeah, <input class="gap-input" id="g8_9"> (we, be) worse, actually. It <input class="gap-input" id="g8_10"> (get) colder.<br>
+      B: <input class="gap-input" id="g8_11"> (you, have) any plans for tonight?<br>
+      A: Yeah, <input class="gap-input" id="g8_12"> (I, go) to an old friend of mine for dinner actually.
+      <span id="g8_fb5" style="margin-left:8px;font-size:0.85rem;"></span>
+    </div>
+
+    <div class="vocab-item">
+      <strong>6</strong><br>
+      A: Some of us <input class="gap-input" id="g8_13"> (come) after class tomorrow. Do you want to <input class="gap-input" id="g8_14"> (join) us?<br>
+      B: I'd love to, but I can't, I'm afraid. I <input class="gap-input" id="g8_15"> (work) all day tomorrow.
+      <span id="g8_fb6" style="margin-left:8px;font-size:0.85rem;"></span>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>2.3 Present simple and continuous – sentences</h2>
+    <p>Complete the sentences with the verbs in brackets in the <strong>present simple</strong> or <strong>present continuous</strong>. Your answers are checked as you type.</p>
+
+    <p><i>When I go on holiday, I <strong>relax</strong> (relax) on the beach all day.</i></p>
+
+    <div class="vocab-item">
+      1. I can’t believe how quickly your children
+      <input class="gap-input" id="g8b_1" style="min-width:120px;"> (grow).
+      <span id="g8b_fb1" style="margin-left:8px;font-size:0.85rem;"></span>
+    </div>
+
+    <div class="vocab-item">
+      2. Which colour
+      <input class="gap-input" id="g8b_2" style="min-width:150px;"> (you / prefer) – this pink or this orange?
+      <span id="g8b_fb2" style="margin-left:8px;font-size:0.85rem;"></span>
+    </div>
+
+    <div class="vocab-item">
+      3. Maria and Alex
+      <input class="gap-input" id="g8b_3" style="min-width:160px;"> (come) home next weekend.
+      <span id="g8b_fb3" style="margin-left:8px;font-size:0.85rem;"></span>
+    </div>
+
+    <div class="vocab-item">
+      4. Ian still
+      <input class="gap-input" id="g8b_4" style="min-width:140px;"> (owe) me $100. I lent him the money three months ago.
+      <span id="g8b_fb4" style="margin-left:8px;font-size:0.85rem;"></span>
+    </div>
+
+    <div class="vocab-item">
+      5. Wow! Your English
+      <input class="gap-input" id="g8b_5" style="min-width:180px;"> (improve).
+      <span id="g8b_fb5" style="margin-left:8px;font-size:0.85rem;"></span>
+    </div>
+
+    <div class="vocab-item">
+      6. What
+      <input class="gap-input" id="g8b_6" style="min-width:160px;"> (you / do) this evening?
+      <span id="g8b_fb6" style="margin-left:8px;font-size:0.85rem;"></span>
+    </div>
+
+    <div class="vocab-item">
+      7. Amy
+      <input class="gap-input" id="g8b_7" style="min-width:210px;"> (not usually get) home until around seven o’clock.
+      <span id="g8b_fb7" style="margin-left:8px;font-size:0.85rem;"></span>
+    </div>
+
+    <div class="vocab-item">
+      8. Paul isn’t playing because he
+      <input class="gap-input" id="g8b_8" style="min-width:190px;"> (not really like) football.
+      <span id="g8b_fb8" style="margin-left:8px;font-size:0.85rem;"></span>
+    </div>
+
+    <div class="vocab-item">
+      9. Mum usually
+      <input class="gap-input" id="g8b_9" style="min-width:140px;"> (start) work at nine o’clock, but she’s starting at eight o’clock today
+      because she’s so busy.
+      <span id="g8b_fb9" style="margin-left:8px;font-size:0.85rem;"></span>
+    </div>
+
+    <div class="vocab-item">
+      10. Marco
+      <input class="gap-input" id="g8b_10" style="min-width:190px;"> (visit) his cousins in Helsinki at the moment.
+      <span id="g8b_fb10" style="margin-left:8px;font-size:0.85rem;"></span>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>2.4 Present tenses – choose the correct option</h2>
+    <p>Click in the box and choose the correct option.</p>
+
+    <!-- Q1 -->
+    <div class="vocab-item">
+      <p><strong>1</strong> A: What are the hours like where you work?<br>
+      B: OK. I’m
+        <select class="gap-input" id="g24_1a">
+          <option value="">-- choose --</option>
+          <option value="a">usually just working</option>
+          <option value="b">usually just work</option>
+        </select>
+        nine to five, but at the moment I’m
+        <select class="gap-input" id="g24_1b">
+          <option value="">-- choose --</option>
+          <option value="a">doing</option>
+          <option value="b">do</option>
+        </select>
+        a lot of extra hours because we’ve got a deadline to meet. So, just for
+        this month, I’m
+        <select class="gap-input" id="g24_1c">
+          <option value="">-- choose --</option>
+          <option value="a">starting</option>
+          <option value="b">start</option>
+        </select>
+        at nine in the morning and
+        <select class="gap-input" id="g24_1d">
+          <option value="">-- choose --</option>
+          <option value="a">finishing</option>
+          <option value="b">finish</option>
+        </select>
+        at nine or ten at night.
+      </p>
+      <div id="g24_1_fb" style="font-size:0.85rem;margin-top:4px;"></div>
+    </div>
+
+    <!-- Q2 -->
+    <div class="vocab-item">
+      <p><strong>2</strong> A: Where do you work?<br>
+      B: Well, I’m
+        <select class="gap-input" id="g24_2a">
+          <option value="">-- choose --</option>
+          <option value="a">normally working</option>
+          <option value="b">normally work</option>
+        </select>
+        in the centre of town, but next week I’m
+        <select class="gap-input" id="g24_2b">
+          <option value="">-- choose --</option>
+          <option value="a">working</option>
+          <option value="b">work</option>
+        </select>
+        from home because
+        <select class="gap-input" id="g24_2c">
+          <option value="">-- choose --</option>
+          <option value="a">they decorate</option>
+          <option value="b">they’re decorating</option>
+        </select>
+        our office.
+      </p>
+      <div id="g24_2_fb" style="font-size:0.85rem;margin-top:4px;"></div>
+    </div>
+
+    <!-- Q3 -->
+    <div class="vocab-item">
+      <p><strong>3</strong> A: What does your job involve?<br>
+      B: It’s general office work, really. I
+        <select class="gap-input" id="g24_3a">
+          <option value="">-- choose --</option>
+          <option value="a">am answering</option>
+          <option value="b">answer</option>
+        </select>
+        the phone and
+        <select class="gap-input" id="g24_3b">
+          <option value="">-- choose --</option>
+          <option value="a">making</option>
+          <option value="b">make</option>
+        </select>
+        appointments for my boss, that kind of thing. But we’re
+        <select class="gap-input" id="g24_3c">
+          <option value="">-- choose --</option>
+          <option value="a">holding</option>
+          <option value="b">hold</option>
+        </select>
+        a conference in a couple of weeks, so at the moment I’m
+        <select class="gap-input" id="g24_3d">
+          <option value="">-- choose --</option>
+          <option value="a">sorting out</option>
+          <option value="b">sort out</option>
+        </select>
+        lots of things for that as well.
+      </p>
+      <div id="g24_3_fb" style="font-size:0.85rem;margin-top:4px;"></div>
+    </div>
+
+    <!-- Q4 -->
+    <div class="vocab-item">
+      <p><strong>4</strong> A: When’s the conference?<br>
+      B: Next month, over the weekend of the 26th. It
+        <select class="gap-input" id="g24_4a">
+          <option value="">-- choose --</option>
+          <option value="a">is going on</option>
+          <option value="b">goes on</option>
+        </select>
+        until the 29th, I think.
+        <select class="gap-input" id="g24_4b">
+          <option value="">-- choose --</option>
+          <option value="a">Are you going?</option>
+          <option value="b">Do you go?</option>
+        </select>
+      </p>
+      <div id="g24_4_fb" style="font-size:0.85rem;margin-top:4px;"></div>
+    </div>
+  </section>
+
+  <!-- Exercise 2 -->
+  <section class="card">
+    <h2>2.5 Present tenses – correct the mistakes</h2>
+    <p>Some of these sentences are incorrect. Click <strong>Correct / Incorrect</strong>, then rewrite the incorrect ones. Feedback is instant.</p>
+
+    <!-- 1 -->
+    <div class="vocab-item">
+      <p>1. Can you phone back later? I have dinner at the moment.</p>
+      <label class="mcq-option">
+        <input type="radio" name="ex2_1" value="correct"> Correct
+      </label>
+      <label class="mcq-option">
+        <input type="radio" name="ex2_1" value="incorrect"> Incorrect
+      </label>
+      <div id="ex2_1_fb" style="font-size:0.85rem;margin-top:4px;"></div>
+      <input class="gap-input" id="ex2_1_fix" style="width:100%;text-align:left;margin-top:6px;"
+             placeholder="Correct version here...">
+    </div>
+
+    <!-- 2 -->
+    <div class="vocab-item">
+      <p>2. I’m sorry, but I disagree with you.</p>
+      <label class="mcq-option">
+        <input type="radio" name="ex2_2" value="correct"> Correct
+      </label>
+      <label class="mcq-option">
+        <input type="radio" name="ex2_2" value="incorrect"> Incorrect
+      </label>
+      <div id="ex2_2_fb" style="font-size:0.85rem;margin-top:4px;"></div>
+    </div>
+
+    <!-- 3 -->
+    <div class="vocab-item">
+      <p>3. Is she seeing anyone at the moment?</p>
+      <label class="mcq-option">
+        <input type="radio" name="ex2_3" value="correct"> Correct
+      </label>
+      <label class="mcq-option">
+        <input type="radio" name="ex2_3" value="incorrect"> Incorrect
+      </label>
+      <div id="ex2_3_fb" style="font-size:0.85rem;margin-top:4px;"></div>
+    </div>
+
+    <!-- 4 -->
+    <div class="vocab-item">
+      <p>4. I’m annoyed with him. He’s still owing me money.</p>
+      <label class="mcq-option">
+        <input type="radio" name="ex2_4" value="correct"> Correct
+      </label>
+      <label class="mcq-option">
+        <input type="radio" name="ex2_4" value="incorrect"> Incorrect
+      </label>
+      <div id="ex2_4_fb" style="font-size:0.85rem;margin-top:4px;"></div>
+      <input class="gap-input" id="ex2_4_fix" style="width:100%;text-align:left;margin-top:6px;"
+             placeholder="Correct version here...">
+    </div>
+
+    <!-- 5 -->
+    <div class="vocab-item">
+      <p>5. I don’t need any help, thanks. I just look.</p>
+      <label class="mcq-option">
+        <input type="radio" name="ex2_5" value="correct"> Correct
+      </label>
+      <label class="mcq-option">
+        <input type="radio" name="ex2_5" value="incorrect"> Incorrect
+      </label>
+      <div id="ex2_5_fb" style="font-size:0.85rem;margin-top:4px;"></div>
+      <input class="gap-input" id="ex2_5_fix" style="width:100%;text-align:left;margin-top:6px;"
+             placeholder="Correct version here...">
+    </div>
+
+    <!-- 6 -->
+    <div class="vocab-item">
+      <p>6. I go to the shops. Do you want anything?</p>
+      <label class="mcq-option">
+        <input type="radio" name="ex2_6" value="correct"> Correct
+      </label>
+      <label class="mcq-option">
+        <input type="radio" name="ex2_6" value="incorrect"> Incorrect
+      </label>
+      <div id="ex2_6_fb" style="font-size:0.85rem;margin-top:4px;"></div>
+      <input class="gap-input" id="ex2_6_fix" style="width:100%;text-align:left;margin-top:6px;"
+             placeholder="Correct version here...">
+    </div>
+
+    <!-- 7 -->
+    <div class="vocab-item">
+      <p>7. I’m not a tea drinker. I’m preferring coffee.</p>
+      <label class="mcq-option">
+        <input type="radio" name="ex2_7" value="correct"> Correct
+      </label>
+      <label class="mcq-option">
+        <input type="radio" name="ex2_7" value="incorrect"> Incorrect
+      </label>
+      <div id="ex2_7_fb" style="font-size:0.85rem;margin-top:4px;"></div>
+      <input class="gap-input" id="ex2_7_fix" style="width:100%;text-align:left;margin-top:6px;"
+             placeholder="Correct version here...">
+    </div>
+
+    <!-- 8 -->
+    <div class="vocab-item">
+      <p>8. I love cycling. I’m belonging to a local cycling club.</p>
+      <label class="mcq-option">
+        <input type="radio" name="ex2_8" value="correct"> Correct
+      </label>
+      <label class="mcq-option">
+        <input type="radio" name="ex2_8" value="incorrect"> Incorrect
+      </label>
+      <div id="ex2_8_fb" style="font-size:0.85rem;margin-top:4px;"></div>
+      <input class="gap-input" id="ex2_8_fix" style="width:100%;text-align:left;margin-top:6px;"
+             placeholder="Correct version here...">
+    </div>
+  </section>
+
+  <!-- Exercise 3 -->
+  <section class="card">
+    <h2>2.6 Present tenses – about you</h2>
+    <p>Complete the sentences to make them true for you.</p>
+
+    <div class="vocab-item">
+      1. I <input class="gap-input" id="ex3_1" style="width:80%;text-align:left;" placeholder="am ... at the moment.">
+    </div>
+    <div class="vocab-item">
+      2. I usually <input class="gap-input" id="ex3_2" style="width:80%;text-align:left;" placeholder="...">
+    </div>
+    <div class="vocab-item">
+      3. Next week, I <input class="gap-input" id="ex3_3" style="width:80%;text-align:left;" placeholder="...">
+    </div>
+    <div class="vocab-item">
+      4. I never <input class="gap-input" id="ex3_4" style="width:80%;text-align:left;" placeholder="...">
+    </div>
+    <div class="vocab-item">
+      5. I <input class="gap-input" id="ex3_5" style="width:80%;text-align:left;" placeholder="... at the weekend.">
+    </div>
+  </section>
+</div>
+
+<!-- ============== PAGE 3 – SPEAKING ============== -->
+<div class="page" id="page3">
+  <section class="card">
+    <h2>3.1 Giving reasons – I can’t / don’t want to</h2>
+    <p>Complete the answers using the <strong>present simple</strong> or <strong>present continuous</strong>. Instant feedback shows if your form fits the book answer.</p>
+
+    <div class="vocab-item">
+      <strong>1</strong>
+      <br>A: Could you help me move this table to the back of the class?<br>
+      <br>B: Sorry, but I <input class="gap-input" id="g9_1"> (can not). I <input class="gap-input" id="g9_2"> (meet) someone after class.
+      <span id="g9_fb1" style="margin-left:8px;font-size:0.85rem;"></span>
+    </div>
+
+    <div class="vocab-item">
+      <strong>2</strong>
+      <br>A: We’re meeting after class today to practise. Would you like to join us?<br>
+      <br>B: I’d love to, but I can’t, I’m afraid. I <input class="gap-input" id="g9_3"> (work) on Friday and Saturday.
+      <span id="g9_fb2" style="margin-left:8px;font-size:0.85rem;"></span>
+    </div>
+
+    <div class="vocab-item">
+      <strong>3</strong>
+      <br>A: Can I borrow your dictionary for a few minutes?<br>
+      <br>B: No, sorry. I <input class="gap-input" id="g9_4"> (use) it right now.
+      <span id="g9_fb3" style="margin-left:8px;font-size:0.85rem;"></span>
+    </div>
+
+    <div class="vocab-item">
+      <strong>4</strong>
+      <br>A: Can you turn the TV off? I can’t study with all that noise.<br>
+      <br>B: No! I <input class="gap-input" id="g9_5"> (watch) this programme.
+      <span id="g9_fb4" style="margin-left:8px;font-size:0.85rem;"></span>
+    </div>
+
+    <div class="vocab-item">
+      <strong>5</strong>
+      <br>A: Would you like to go out with me on Friday?<br>
+      <br>B: Oh, it's nice of you to ask, but I can't. I <input class="gap-input" id="g9_6"> (see) someone.
+      <span id="g9_fb5" style="margin-left:8px;font-size:0.85rem;"></span>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>3.2 Extending the dialogues</h2>
+    <p>Work in pairs. Take turns to read out the questions in exercise 3.1. Say your responses and then continue each conversation for as long as you can.</p>
+    <textarea id="speak_10" placeholder="Write ideas for how you can continue the conversations..."></textarea>
+  </section>
+
+  <section class="card">
+    <h2>3.3 Discussion</h2>
+    <ol style="padding-left:20px;">
+      <li>Why are you learning English?</li>
+      <li>What are your strengths and weaknesses in English?</li>
+      <li>How much time do you spend studying outside of class?</li>
+      <li>Do you use English when: listening to music? / watching TV? / using social media?</li>
+      <li>Do you ever use translation to help you study?</li>
+      <li>What are you doing over the next few days to practise your English?</li>
+    </ol>
+
+    <textarea id="speak_11" placeholder="Notes about how you would answer these questions..."></textarea>
+  </section>
+</div>
+
+<!-- ============== PAGE 4 – MY DICTIONARY / REVIEW ============== -->
+<div class="page" id="page4">
+  <section class="card">
+    <h2>My Personal Dictionary</h2>
+    <p>Your saved vocabulary terms from Exercise 1:</p>
+    <div id="dictContainer" class="flashcard-grid"></div>
+  </section>
+</div>
+
+<button type="button"
+  onclick="resetForm()"
+  style="background:none;border:none;color:var(--text-dim);cursor:pointer;display:block;margin:60px auto;font-size:0.9rem;opacity:1;">
+  Reset Progress
+</button>
+
+</form>
+</div>
+
+<script>
+const STORAGE_KEY = 'unit1c_studybuddies_v1_';
+const DICT_KEY = STORAGE_KEY + 'dict';
+
+/* NAVIGATION */
+function goToPage(n) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const page = document.getElementById('page' + n);
+  if (page) page.classList.add('active');
+
+  document.body.className = 'ctx-' + n;
+
+  const pill = document.querySelector('.nav-pill-bg');
+  if (pill) {
+    const offset = (n - 1) * 100;
+    pill.style.transform = `translateX(${offset}%)`;
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function showSaved() {
+  const s = document.getElementById('saveStatus');
+  if (!s) return;
+  s.style.opacity = '1';
+  setTimeout(() => { s.style.opacity = '0'; }, 800);
+}
+
+function markInput(el, ok) {
+  if (!el) return;
+  el.classList.remove('correct','incorrect');
+  if (!el.value.trim()) return;
+  el.classList.add(ok ? 'correct' : 'incorrect');
+}
+
+function norm(str) {
+  return str.toLowerCase().replace(/[^a-z]/g,' ').replace(/\s+/g,' ').trim();
+}
+
+/* ===== DICTIONARY DATA – EX.1 ===== */
+const flashcardData = [
+  {
+    word: "engine",
+    def: "the part of a vehicle that produces power and makes the vehicle move"
+  },
+  {
+    word: "national identity",
+    def: "a sense of a nation as a whole, as represented by distinctive traditions"
+  },
+  {
+    word: "settle",
+    def: "to start living in a place permanently"
+  },
+  {
+    word: "wonder",
+    def: "to think about something because you want to know more facts or details about it"
+  }
+];
+
+function getDict() {
+  return JSON.parse(localStorage.getItem(DICT_KEY) || '[]');
+}
+function saveDict(dict) {
+  localStorage.setItem(DICT_KEY, JSON.stringify(dict));
+}
+
+/* FLASHCARDS – TOGGLE INTO DICTIONARY */
+function buildFlashcards() {
+  const grid = document.getElementById('flashcardGrid');
+  if (!grid) return;
+  const dict = getDict();
+  grid.innerHTML = "";
+  flashcardData.forEach(item => {
+    const isSaved = dict.some(d => d.word === item.word);
+    const card = document.createElement('div');
+    card.className = 'flashcard' + (isSaved ? ' correct' : '');
+    card.innerHTML = `<strong>${item.word}</strong>
+      <div style="font-size:0.85rem; color:var(--text-dim); margin-top:8px">${item.def}</div>`;
+    card.onclick = () => {
+      const nowSaved = toggleDictItem(item);
+      card.classList.toggle('correct', nowSaved);
+      renderDict();
+      showSaved();
+    };
+    grid.appendChild(card);
+  });
+}
+
+function toggleDictItem(item) {
+  let dict = getDict();
+  const idx = dict.findIndex(d => d.word === item.word);
+  let nowSaved = true;
+  if (idx > -1) {
+    dict.splice(idx, 1);
+    nowSaved = false;
+  } else {
+    dict.push(item);
+  }
+  saveDict(dict);
+  return nowSaved;
+}
+
+function renderDict() {
+  const container = document.getElementById('dictContainer');
+  if (!container) return;
+  const dict = getDict();
+  if (!dict.length) {
+    container.innerHTML = "<p style='color:var(--text-dim)'>Your dictionary is empty. Click cards in Exercise 1 to add them.</p>";
+    return;
+  }
+  container.innerHTML = dict.map(i =>
+    `<div class="flashcard correct">
+       <strong>${i.word}</strong>
+       <div style="font-size:0.85rem; color:var(--text-dim); margin-top:8px">${i.def}</div>
+     </div>`
+  ).join('');
+}
+
+// ===== LISTENING KEYS (page 1) =====
+  const detailKey = {
+    det_1: [
+      "to communicate better with a colleague",
+      "to communicate with his colleague",
+      "to talk to his colleague",
+      "to understand his colleague better"
+    ],
+    det_2: [
+      "they are both busy",
+      "they're both busy",
+      "they are too busy",
+      "their schedules are busy"
+    ],
+    det_3: [
+      "he's brazilian",
+      "he is brazilian",
+      "because he's brazilian"
+    ],
+    // 4) Summary sentence – b
+    det_4: ["b","sentence b"]
+  };
+
+  function normalise(str) {
+    return str
+      .toLowerCase()
+      .trim()
+      .replace(/\s+/g, " ");
+  }
+
+  function checkDetailAnswers() {
+    // Q1–Q3: free input
+    ["det_1", "det_2", "det_3"].forEach(id => {
+      const inputEl = document.getElementById(id);
+      const fbEl = document.getElementById(id + "_fb");
+      const user = normalise(inputEl.value);
+      const correctList = detailKey[id].map(normalise);
+      if (user && correctList.includes(user)) {
+        fbEl.textContent = "✔️ Correct";
+        fbEl.style.color = "green";
+      } else if (user) {
+        fbEl.textContent = "⚠️ Not the expected answer.";
+        fbEl.style.color = "orange";
+      } else {
+        fbEl.textContent = "✳️ Please write an answer.";
+        fbEl.style.color = "red";
+      }
+    });
+
+    // Q4: radio buttons
+    const radios = document.querySelectorAll('input[name="det_4"]');
+    let selectedValue = "";
+    radios.forEach(r => {
+      if (r.checked) selectedValue = r.value;
+    });
+    const fb4 = document.getElementById("det_4_fb");
+    if (!selectedValue) {
+      fb4.textContent = "✳️ Please choose an option.";
+      fb4.style.color = "red";
+      return;
+    }
+    const isCorrect = detailKey.det_4
+      .map(normalise)
+      .includes(normalise(selectedValue));
+    if (isCorrect) {
+      fb4.textContent = "✔️ Correct";
+      fb4.style.color = "green";
+    } else {
+      fb4.textContent = "❌ Try again.";
+      fb4.style.color = "orange";
+    }
+  }
+
+document
+    .getElementById("detailCheckBtn")
+    .addEventListener("click", checkDetailAnswers);
+
+
+function checkDetail(id) {
+  const el = document.getElementById(id);
+  const fb = document.getElementById(id + '_fb');
+  if (!el || !fb) return;
+
+  const answers = detailKey[id] || [];
+  const valN = norm(el.value);
+  let ok = false;
+  if (answers.length && valN) {
+    for (const a of answers) {
+      if (valN.includes(norm(a))) { ok = true; break; }
+    }
+  }
+  markInput(el, ok);
+  fb.style.color = ok ? '#166534' : (valN ? '#991b1b' : '#4a5568');
+  fb.textContent = !valN ? '' : (ok ? 'Good.' : 'Check again.');
+}
+
+/* ===== MCQ auto-check (page 1) – not used now but left if needed ===== */
+const mcqKey = { mcq1: 'c' };
+
+function checkMcq(name) {
+  const group = document.querySelectorAll(`input[name="${name}"]`);
+  const fb = document.getElementById(name + '_fb');
+  if (!group.length || !fb) return;
+
+  let selected = '';
+  group.forEach(r => { if (r.checked) selected = r.value; });
+
+  const correct = mcqKey[name];
+  group.forEach(radio => {
+    const label = radio.parentElement;
+    label.classList.remove('correct','incorrect');
+    if (!selected) return;
+    if (radio.value === correct) {
+      label.classList.add('correct');
+    } else if (radio.checked && radio.value !== correct) {
+      label.classList.add('incorrect');
+    }
+  });
+
+  if (!selected) {
+    fb.textContent = '';
+    return;
+  }
+  const ok = selected === correct;
+  fb.style.color = ok ? '#166534' : '#991b1b';
+  fb.textContent = ok ? 'Correct.' : 'Not correct.';
+}
+
+/* ===== GRAMMAR EX.2.2 AUTOCHECK ===== */
+const g8Key = {
+  g8_1: ['how do you find','do you find'],
+  g8_2: ['is getting'],
+  g8_3: ['are doing'],
+  g8_4: ['is still studying','she is still studying'],
+  g8_5: ['graduated','she graduated'],
+  g8_6: ['do you need'],
+  g8_7: ["do not think","don't think","i don't think"],
+  g8_8: ['is it still raining','is still raining'],
+  g8_9: ['we are',"we're"],
+  g8_10: ['is getting'],
+  g8_11: ['are you having','you having'],
+  g8_12: ['i am going',"i'm going"],
+  g8_13: ['are coming'],
+  g8_14: ['join'],
+  g8_15: ['am working','i am working']
+};
+
+function checkG8(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const fbId = {
+    g8_1:'g8_fb1', g8_2:'g8_fb1',
+    g8_3:'g8_fb2',
+    g8_4:'g8_fb3', g8_5:'g8_fb3',
+    g8_6:'g8_fb4', g8_7:'g8_fb4', g8_8:'g8_fb4',
+    g8_9:'g8_fb5', g8_10:'g8_fb5', g8_11:'g8_fb5', g8_12:'g8_fb5',
+    g8_13:'g8_fb6', g8_14:'g8_fb6', g8_15:'g8_fb6'
+  }[id];
+  const fb = fbId ? document.getElementById(fbId) : null;
+
+  const options = g8Key[id] || [];
+  const valN = norm(el.value);
+  let ok = false;
+  for (const a of options) {
+    if (valN === norm(a)) { ok = true; break; }
+  }
+  markInput(el, ok);
+  if (fb) {
+    fb.style.color = ok ? '#166534' : (valN ? '#991b1b' : '#4a5568');
+    if (!valN) fb.textContent = '';
+    else fb.textContent = ok ? 'Looks good.' : 'Check the verb form.';
+  }
+}
+
+/* ===== GRAMMAR EX.2.3 AUTOCHECK ===== */
+const g8bKey = {
+  g8b_1: ['are growing'],
+  g8b_2: ['do you prefer','which colour do you prefer'],
+  g8b_3: ['are coming'],
+  g8b_4: ['owes','still owes'],
+  g8b_5: ['is improving'],
+  g8b_6: ['are you doing','what are you doing'],
+  g8b_7: ["doesn't usually get","does not usually get"],
+  g8b_8: ["doesn't really like","does not really like"],
+  g8b_9: ['starts','usually starts'],
+  g8b_10: ['is visiting']
+};
+
+function checkG8b(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+
+  const fbId = {
+    g8b_1:'g8b_fb1',
+    g8b_2:'g8b_fb2',
+    g8b_3:'g8b_fb3',
+    g8b_4:'g8b_fb4',
+    g8b_5:'g8b_fb5',
+    g8b_6:'g8b_fb6',
+    g8b_7:'g8b_fb7',
+    g8b_8:'g8b_fb8',
+    g8b_9:'g8b_fb9',
+    g8b_10:'g8b_fb10'
+  }[id];
+
+  const fb = fbId ? document.getElementById(fbId) : null;
+  const options = g8bKey[id] || [];
+  const valN = norm(el.value);
+  let ok = false;
+
+  for (const a of options) {
+    if (valN === norm(a)) { ok = true; break; }
+  }
+
+  markInput(el, ok);
+  if (fb) {
+    fb.style.color = ok ? '#166534' : (valN ? '#991b1b' : '#4a5568');
+    fb.textContent = !valN ? '' : (ok ? 'Correct.' : 'Check the verb form.');
+  }
+}
+
+/* ===== EX.3.1 AUTOCHECK ===== */
+const g9Key = {
+  g9_1: ["can't",'cannot'],
+  g9_2: ['am meeting','i am meeting'],
+  g9_3: ['am working','i am working'],
+  g9_4: ['am using','i am using'],
+  g9_5: ['am watching','i am watching'],
+  g9_6: ['am seeing','i am seeing']
+};
+
+function checkG9(id) {
+  const el = document.getElementById(id);
+  const fbId = {
+    g9_1:'g9_fb1', g9_2:'g9_fb1',
+    g9_3:'g9_fb2',
+    g9_4:'g9_fb3',
+    g9_5:'g9_fb4',
+    g9_6:'g9_fb5'
+  }[id];
+  const fb = fbId ? document.getElementById(fbId) : null;
+  if (!el || !fb) return;
+
+  const options = g9Key[id] || [];
+  const valN = norm(el.value);
+  let ok = false;
+  for (const a of options) {
+    if (valN === norm(a)) { ok = true; break; }
+  }
+  markInput(el, ok);
+  fb.style.color = ok ? '#166534' : (valN ? '#991b1b' : '#4a5568');
+  fb.textContent = !valN ? '' : (ok ? 'Correct.' : 'Check again.');
+}
+
+/* ===== GRAMMAR 2.4 AUTOCHECK (dropdowns) ===== */
+const g24Key = {
+  g24_1a: 'b',
+  g24_1b: 'a',
+  g24_1c: 'a',
+  g24_1d: 'a',
+  g24_2a: 'b',
+  g24_2b: 'a',
+  g24_2c: 'b',
+  g24_3a: 'b',
+  g24_3b: 'a',
+  g24_3c: 'a',
+  g24_3d: 'a',
+  g24_4a: 'b',
+  g24_4b: 'a'
+};
+
+function checkG24Select(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+
+  const fbId = {
+    g24_1a:'g24_1_fb', g24_1b:'g24_1_fb', g24_1c:'g24_1_fb', g24_1d:'g24_1_fb',
+    g24_2a:'g24_2_fb', g24_2b:'g24_2_fb', g24_2c:'g24_2_fb',
+    g24_3a:'g24_3_fb', g24_3b:'g24_3_fb', g24_3c:'g24_3_fb', g24_3d:'g24_3_fb',
+    g24_4a:'g24_4_fb', g24_4b:'g24_4_fb'
+  }[id];
+
+  const fb = fbId ? document.getElementById(fbId) : null;
+  const correct = g24Key[id];
+  const val = el.value;
+
+  el.classList.remove('correct','incorrect');
+
+  if (!val) {
+    if (fb) fb.textContent = '';
+    return;
+  }
+
+  const ok = val === correct;
+  el.classList.add(ok ? 'correct' : 'incorrect');
+
+  if (fb) {
+    fb.style.color = ok ? '#166534' : '#991b1b';
+    fb.textContent = ok ? 'Correct.' : 'Check this part again.';
+  }
+}
+
+/* ===== GRAMMAR EX.2.5 – CORRECT / INCORRECT ===== */
+const ex2Key = {
+  ex2_1: 'incorrect',
+  ex2_2: 'correct',
+  ex2_3: 'correct',
+  ex2_4: 'incorrect',
+  ex2_5: 'incorrect',
+  ex2_6: 'incorrect',
+  ex2_7: 'incorrect',
+  ex2_8: 'incorrect'
+};
+
+function checkEx2(name) {
+  const radios = document.querySelectorAll(`input[name="${name}"]`);
+  if (!radios.length) return;
+
+  const fb = document.getElementById(name + '_fb');
+  const correct = ex2Key[name];
+  let selected = '';
+
+  radios.forEach(r => {
+    if (r.checked) selected = r.value;
+    const label = r.parentElement;
+    label.classList.remove('correct','incorrect');
+  });
+
+  if (!selected) {
+    if (fb) fb.textContent = '';
+    return;
+  }
+
+  const ok = selected === correct;
+  radios.forEach(r => {
+    if (!r.checked) return;
+    const label = r.parentElement;
+    label.classList.add(ok ? 'correct' : 'incorrect');
+  });
+
+  if (fb) {
+    fb.style.color = ok ? '#166534' : '#991b1b';
+    fb.textContent = ok ? 'That’s right.' : 'Actually, this sentence is ' + correct + '.';
+  }
+}
+
+/* AUTOSAVE + INPUT LISTENERS */
+window.addEventListener('load', () => {
+  buildFlashcards();
+  renderDict();
+
+  document.querySelectorAll('input, textarea, select').forEach(el => {
+    if (!el.id && !el.name) return;
+
+    const baseKey = STORAGE_KEY + (el.id || el.name);
+    const saved = localStorage.getItem(baseKey);
+
+    // restore
+    if (el.type === 'radio') {
+      if (saved === '1') el.checked = true;
+    } else if (saved !== null) {
+      el.value = saved;
+    }
+
+    if (el.type === 'radio') {
+      el.addEventListener('change', () => {
+        // save each radio individually under its own key
+        localStorage.setItem(baseKey, el.checked ? '1' : '');
+
+        // listening MCQ (if used)
+        if (el.name === 'mcq1') checkMcq('mcq1');
+
+        // exercise 2 correct/incorrect
+        if (el.name.startsWith('ex2_')) checkEx2(el.name);
+
+        showSaved();
+      });
+    } else {
+      el.addEventListener('input', () => {
+        localStorage.setItem(baseKey, el.value);
+
+
+        // grammar checks
+        if (g8Key[el.id]) checkG8(el.id);
+        if (g8bKey[el.id]) checkG8b(el.id);
+        if (g9Key[el.id]) checkG9(el.id);
+        if (g24Key[el.id]) checkG24Select(el.id);
+
+        showSaved();
+      });
+    }
+  });
+});
+
+/* RESET */
+function resetForm() {
+  if (confirm('Clear all progress?')) {
+    localStorage.clear();
+    location.reload();
+  }
+}
+</script>
+</body>
+</html>
